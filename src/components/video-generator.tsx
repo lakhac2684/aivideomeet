@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Film, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Film, Image as ImageIcon, Loader2, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   text: z.string().min(1, { message: "A video idea is required." }),
-  link: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
+  image: z.instanceof(File).optional(),
 });
 
 export function VideoGenerator() {
@@ -27,17 +27,35 @@ export function VideoGenerator() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       text: "",
-      link: "",
+      image: undefined,
     },
   });
+
+  const imageRef = form.register("image");
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setVideoUrl(null);
+
+    let imageAsDataUrl: string | undefined = undefined;
+    if (values.image) {
+      const reader = new FileReader();
+      reader.readAsDataURL(values.image);
+      await new Promise<void>((resolve, reject) => {
+        reader.onload = () => {
+          imageAsDataUrl = reader.result as string;
+          resolve();
+        };
+        reader.onerror = (error) => {
+          reject(error);
+        };
+      });
+    }
+
     try {
       const result = await generateVideoIdea({
         text: values.text,
-        link: values.link || undefined,
+        link: imageAsDataUrl,
       });
 
       if (result && result.videoUrl) {
@@ -91,14 +109,14 @@ export function VideoGenerator() {
                 />
                 <FormField
                   control={form.control}
-                  name="link"
+                  name="image"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Image URL (Optional)</FormLabel>
+                      <FormLabel>Image (Optional)</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                          <Input placeholder="https://example.com/image.jpg" className="pl-10" {...field} />
+                          <Input type="file" accept="image/*" className="pl-10" {...imageRef} />
                         </div>
                       </FormControl>
                       <FormMessage />
