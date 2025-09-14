@@ -2,10 +2,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Film, Image as ImageIcon, Loader2, Wand2, TextIcon, Cpu, Clapperboard, Share2 } from "lucide-react";
+import { Film, Image as ImageIcon, Loader2, Wand2, TextIcon, Cpu, Clapperboard, Share2, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -200,20 +201,28 @@ export function VideoGenerator() {
                             </FormItem>
                           )}
                         />
-                        <Button
-                          type="submit"
-                          className="w-full font-bold text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
-                          disabled={isLoading}
-                        >
-                          {isLoading ? (
-                            <>
-                              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                              Generating...
-                            </>
-                          ) : (
-                            "Generate with Image"
-                          )}
-                        </Button>
+                        <div className="space-y-4">
+                          <Button
+                            type="submit"
+                            className="w-full font-bold text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
+                            disabled={isLoading}
+                          >
+                            {isLoading ? (
+                              <>
+                                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                                Generating...
+                              </>
+                            ) : (
+                              "Generate with Image"
+                            )}
+                          </Button>
+                           <Button variant="outline" className="w-full" asChild>
+                              <Link href="https://gemini.google.com/" target="_blank">
+                                <Sparkles className="mr-2 h-4 w-4" />
+                                Write prompt with Gemini
+                              </Link>
+                          </Button>
+                        </div>
                       </form>
                     </Form>
                   </TabsContent>
@@ -240,20 +249,28 @@ export function VideoGenerator() {
                             </FormItem>
                           )}
                         />
-                        <Button
-                          type="submit"
-                          className="w-full font-bold text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
-                          disabled={isLoading}
-                        >
-                          {isLoading ? (
-                            <>
-                              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                              Generating...
-                            </>
-                          ) : (
-                            "Generate with Text"
-                          )}
-                        </Button>
+                         <div className="space-y-4">
+                          <Button
+                            type="submit"
+                            className="w-full font-bold text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
+                            disabled={isLoading}
+                          >
+                            {isLoading ? (
+                              <>
+                                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                                Generating...
+                              </>
+                            ) : (
+                              "Generate with Text"
+                            )}
+                          </Button>
+                           <Button variant="outline" className="w-full" asChild>
+                              <Link href="https://gemini.google.com/" target="_blank">
+                                <Sparkles className="mr-2 h-4 w-4" />
+                                Write prompt with Gemini
+                              </Link>
+                          </Button>
+                        </div>
                       </form>
                     </Form>
                   </TabsContent>
