@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Film, Image as ImageIcon, Loader2, Wand2 } from "lucide-react";
+import { Film, Image as ImageIcon, Loader2, Wand2, Link as LinkIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -211,6 +211,20 @@ export function VideoGenerator() {
                 >
                   Your browser does not support the video tag.
                 </video>
+              </div>
+              <div className="mt-4 p-4 bg-gray-100 rounded-md">
+                <h3 className="text-sm font-semibold text-gray-800 flex items-center">
+                  <LinkIcon className="h-4 w-4 mr-2" />
+                  Final Video Link
+                </h3>
+                <a
+                  href={videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 text-sm text-primary break-all hover:underline"
+                >
+                  {videoUrl}
+                </a>
               </div>
             </CardContent>
           </Card>
