@@ -1,3 +1,5 @@
+import { VideoGenerator } from '@/components/video-generator';
+
 export default function Home() {
-  return <></>;
+  return <VideoGenerator />;
 }

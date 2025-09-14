@@ -1,0 +1,155 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Film, Image as ImageIcon, Loader2 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { generateVideoIdea } from "@/ai/flows/generate-video-idea";
+import { useToast } from "@/hooks/use-toast";
+
+const formSchema = z.object({
+  text: z.string().min(1, { message: "A video idea is required." }),
+  link: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
+});
+
+export function VideoGenerator() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      text: "",
+      link: "",
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    setVideoUrl(null);
+    try {
+      const result = await generateVideoIdea({
+        text: values.text,
+        link: values.link || undefined,
+      });
+
+      if (result && result.videoUrl) {
+        setVideoUrl(result.videoUrl);
+      } else {
+        throw new Error("The API did not return a valid video URL.");
+      }
+    } catch (error) {
+      console.error("Video generation failed:", error);
+      toast({
+        title: "Error",
+        description: "Failed to generate video. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 md:p-8">
+      <div className="w-full max-w-2xl space-y-8">
+        <header className="text-center">
+          <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">VividVerse</h1>
+          <p className="text-muted-foreground mt-2 text-lg">AI Image-to-Video Generator</p>
+        </header>
+
+        <Card className="w-full shadow-lg">
+          <CardHeader>
+            <CardTitle className="font-headline text-2xl">Create Your Video</CardTitle>
+            <CardDescription>Describe your idea and optionally provide an image to guide the style.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="text"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Video Idea</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Film className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                          <Input placeholder="e.g., A futuristic city with flying cars" className="pl-10" {...field} />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="link"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Image URL (Optional)</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                          <Input placeholder="https://example.com/image.jpg" className="pl-10" {...field} />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" className="w-full font-bold text-lg py-6" disabled={isLoading}>
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    "Generate Video"
+                  )}
+                </Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+
+        {isLoading && (
+          <div className="text-center p-8 rounded-lg">
+            <div className="flex justify-center items-center">
+              <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            </div>
+            <p className="text-muted-foreground mt-4 font-medium text-lg">Generating your video... this may take a moment.</p>
+          </div>
+        )}
+
+        {videoUrl && (
+          <Card className="mt-8 shadow-lg">
+            <CardHeader>
+              <CardTitle className="font-headline text-2xl">Your Generated Video</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="aspect-video w-full overflow-hidden rounded-lg border bg-muted">
+                <video
+                  key={videoUrl}
+                  controls
+                  playsInline
+                  className="w-full h-full object-contain"
+                  src={videoUrl}
+                >
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </main>
+  );
+}
