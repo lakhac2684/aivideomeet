@@ -64,10 +64,11 @@ const generateVideoIdeaFlow = ai.defineFlow(
         );
       }
 
-      const videoUrl = await response.text();
+      const result = await response.json();
+      const videoUrl = result.video;
 
-      if (!videoUrl) {
-        throw new Error('API returned an empty response.');
+      if (!videoUrl || typeof videoUrl !== 'string') {
+        throw new Error('API returned an invalid video URL.');
       }
 
       return {videoUrl};

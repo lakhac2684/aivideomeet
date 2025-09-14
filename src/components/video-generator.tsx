@@ -76,7 +76,7 @@ export function VideoGenerator() {
       });
 
       if (result && result.videoUrl) {
-        setVideoUrl(`data:video/mp4;base64,${result.videoUrl}`);
+        setVideoUrl(result.videoUrl);
       } else {
         throw new Error("The API did not return a valid video URL.");
       }

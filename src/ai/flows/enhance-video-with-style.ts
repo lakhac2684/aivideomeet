@@ -43,6 +43,6 @@ export async function enhanceVideoWithStyle(
     method: 'POST',
     body: formData,
   });
-  const data = await res.text();
-  return {videoUrl: data};
+  const data = await res.json();
+  return {videoUrl: data.video};
 }
