@@ -14,16 +14,27 @@ import {z} from 'genkit';
 
 const GenerateVideoIdeaInputSchema = z.object({
   text: z.string().describe('The text prompt describing the video idea.'),
-  link: z.string().optional().describe('Optional image URL to influence the video generation.'),
+  link: z
+    .string()
+    .optional()
+    .describe(
+      'Optional image URL to influence the video generation, as a data URI.'
+    ),
 });
-export type GenerateVideoIdeaInput = z.infer<typeof GenerateVideoIdeaInputSchema>;
+export type GenerateVideoIdeaInput = z.infer<
+  typeof GenerateVideoIdeaInputSchema
+>;
 
 const GenerateVideoIdeaOutputSchema = z.object({
   videoUrl: z.string().describe('The URL of the generated video.'),
 });
-export type GenerateVideoIdeaOutput = z.infer<typeof GenerateVideoIdeaOutputSchema>;
+export type GenerateVideoIdeaOutput = z.infer<
+  typeof GenerateVideoIdeaOutputSchema
+>;
 
-export async function generateVideoIdea(input: GenerateVideoIdeaInput): Promise<GenerateVideoIdeaOutput> {
+export async function generateVideoIdea(
+  input: GenerateVideoIdeaInput
+): Promise<GenerateVideoIdeaOutput> {
   return generateVideoIdeaFlow(input);
 }
 
@@ -40,17 +51,30 @@ const generateVideoIdeaFlow = ai.defineFlow(
       formData.append('link', input.link);
     }
 
-    const response = await fetch('https://sii3.moayman.top/api/veo3.php', {
-      method: 'POST',
-      body: formData,
-    });
+    try {
+      const response = await fetch('https://sii3.moayman.top/api/veo3.php', {
+        method: 'POST',
+        body: formData,
+      });
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(
+          `API request failed with status ${response.status}: ${errorText}`
+        );
+      }
+
+      const videoUrl = await response.text();
+
+      if (!videoUrl) {
+        throw new Error('API returned an empty response.');
+      }
+
+      return {videoUrl};
+    } catch (e: any) {
+      console.error(`[generateVideoIdeaFlow] Error: ${e.message}`);
+      // Re-throw the error to be caught by the client-side form handler
+      throw new Error(`Failed to generate video: ${e.message}`);
     }
-
-    const videoUrl = await response.text();
-
-    return {videoUrl};
   }
 );
