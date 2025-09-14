@@ -118,7 +118,7 @@ export function VideoGenerator() {
 
   return (
     <div className="bg-gradient-to-br from-black via-blue-950 to-purple-950 text-foreground min-h-screen">
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col items-center justify-center">
           <div className="w-full max-w-2xl space-y-8">
             <header className="text-center">
