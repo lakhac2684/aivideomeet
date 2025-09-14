@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Film, Image as ImageIcon, Loader2, Wand2, Link as LinkIcon } from "lucide-react";
+import { Film, Image as ImageIcon, Loader2, Wand2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -94,18 +94,21 @@ export function VideoGenerator() {
   }
 
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4 sm:p-6 md:p-8">
+    <main className="flex flex-col items-center justify-center min-h-screen bg-background p-4 sm:p-6 md:p-8">
       <div className="w-full max-w-2xl space-y-8">
         <header className="text-center">
-          <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight text-gray-900">
+          <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight text-foreground">
             VividVerse
           </h1>
           <p className="text-muted-foreground mt-2 text-lg">
-            Turn your ideas into stunning videos with AI.
+            image to video ai
+          </p>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Made by - @Meetsehgal
           </p>
         </header>
 
-        <Card className="w-full shadow-lg border-gray-200">
+        <Card className="w-full shadow-lg border-border">
           <CardHeader>
             <CardTitle className="font-headline text-2xl flex items-center gap-2">
               <Wand2 className="h-6 w-6 text-primary" />
@@ -192,7 +195,7 @@ export function VideoGenerator() {
         )}
 
         {videoUrl && (
-          <Card className="mt-8 shadow-lg border-gray-200">
+          <Card className="mt-8 shadow-lg border-border">
             <CardHeader>
               <CardTitle className="font-headline text-2xl">
                 Your Video is Ready!
@@ -211,20 +214,6 @@ export function VideoGenerator() {
                 >
                   Your browser does not support the video tag.
                 </video>
-              </div>
-              <div className="mt-4 p-4 bg-gray-100 rounded-md">
-                <h3 className="text-sm font-semibold text-gray-800 flex items-center">
-                  <LinkIcon className="h-4 w-4 mr-2" />
-                  Final Video Link
-                </h3>
-                <a
-                  href={videoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 text-sm text-primary break-all hover:underline"
-                >
-                  {videoUrl}
-                </a>
               </div>
             </CardContent>
           </Card>
