@@ -15,6 +15,8 @@ import {
   Clapperboard,
   Share2,
   Sparkles,
+  History,
+  Video,
 } from 'lucide-react';
 
 import {Button} from '@/components/ui/button';
@@ -24,6 +26,7 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardFooter,
 } from '@/components/ui/card';
 import {
   Form,
@@ -37,14 +40,15 @@ import {Input} from '@/components/ui/input';
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/components/ui/tabs';
 import {generateVideoIdea} from '@/ai/flows/generate-video-idea';
 import {useToast} from '@/hooks/use-toast';
+import {ScrollArea} from './ui/scroll-area';
 
 const imageToVideoSchema = z.object({
-  text: z.string().min(1, {message: 'A video idea is required.'}),
+  text: z.string().min(1, {message: 'A video prompt is required.'}),
   image: z.any().refine(files => files?.length > 0, 'An image is required.'),
 });
 
 const textToVideoSchema = z.object({
-  text: z.string().min(1, {message: 'A video idea is required.'}),
+  text: z.string().min(1, {message: 'A video prompt is required.'}),
 });
 
 const features = [
@@ -71,6 +75,7 @@ const features = [
 export function VideoGenerator() {
   const [isLoading, setIsLoading] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
   const {toast} = useToast();
 
   const imageForm = useForm<z.infer<typeof imageToVideoSchema>>({
@@ -126,6 +131,7 @@ export function VideoGenerator() {
 
       if (result?.videoUrl) {
         setVideoUrl(result.videoUrl);
+        setHistory(prevHistory => [result.videoUrl, ...prevHistory]);
       } else {
         throw new Error('The API did not return a valid video URL.');
       }
@@ -342,28 +348,81 @@ export function VideoGenerator() {
               </div>
             )}
 
-            {videoUrl && (
+            {(videoUrl || history.length > 0) && !isLoading && (
               <Card className="mt-8 shadow-2xl border-border bg-card/80 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="font-headline text-2xl">
-                    Your Video is Ready!
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="aspect-video w-full overflow-hidden rounded-lg border bg-muted">
-                    <video
-                      key={videoUrl}
-                      controls
-                      playsInline
-                      autoPlay
-                      loop
-                      className="w-full h-full object-contain"
-                      src={videoUrl}
-                    >
-                      Your browser does not support the video tag.
-                    </video>
-                  </div>
-                </CardContent>
+                <Tabs defaultValue="video" className="w-full">
+                  <CardHeader>
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="video">
+                        <Video className="mr-2 h-4 w-4" />
+                        Latest Video
+                      </TabsTrigger>
+                      <TabsTrigger value="history">
+                        <History className="mr-2 h-4 w-4" />
+                        History
+                      </TabsTrigger>
+                    </TabsList>
+                  </CardHeader>
+                  <TabsContent value="video">
+                    {videoUrl && (
+                      <CardContent>
+                        <div className="aspect-video w-full overflow-hidden rounded-lg border bg-muted">
+                          <video
+                            key={videoUrl}
+                            controls
+                            playsInline
+                            autoPlay
+                            loop
+                            muted
+                            className="w-full h-full object-contain"
+                            src={videoUrl}
+                          >
+                            Your browser does not support the video tag.
+                          </video>
+                        </div>
+                      </CardContent>
+                    )}
+                  </TabsContent>
+                  <TabsContent value="history">
+                    <CardContent>
+                      {history.length > 0 ? (
+                        <ScrollArea className="h-72 w-full rounded-md border p-4">
+                          <div className="space-y-4">
+                            {history.map((histVideoUrl, index) => (
+                              <div
+                                key={index}
+                                className="flex items-center gap-4"
+                              >
+                                <div className="w-1/3 aspect-video rounded-md bg-muted overflow-hidden">
+                                  <video
+                                    src={histVideoUrl}
+                                    className="w-full h-full object-cover"
+                                    preload="metadata"
+                                  ></video>
+                                </div>
+                                <div className="flex-1">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setVideoUrl(histVideoUrl)}
+                                  >
+                                    View
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                      ) : (
+                        <div className="text-center py-10">
+                          <p className="text-muted-foreground">
+                            No videos generated in this session yet.
+                          </p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </TabsContent>
+                </Tabs>
               </Card>
             )}
           </div>
@@ -402,3 +461,5 @@ export function VideoGenerator() {
     </div>
   );
 }
+
+    
