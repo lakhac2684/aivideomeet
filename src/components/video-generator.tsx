@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Film, Image as ImageIcon, Loader2, Upload } from "lucide-react";
+import { Film, Image as ImageIcon, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   text: z.string().min(1, { message: "A video idea is required." }),
-  image: z.instanceof(File).optional(),
+  image: z.any().optional(),
 });
 
 export function VideoGenerator() {
@@ -31,22 +31,36 @@ export function VideoGenerator() {
     },
   });
 
-  const imageRef = form.register("image");
-
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setVideoUrl(null);
 
     let imageAsDataUrl: string | undefined = undefined;
-    if (values.image) {
+    const imageFile = values.image?.[0];
+
+    if (imageFile) {
+      if (!(imageFile instanceof File)) {
+        toast({
+          title: "Invalid File",
+          description: "Please select a valid image file.",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
       const reader = new FileReader();
-      reader.readAsDataURL(values.image);
+      reader.readAsDataURL(imageFile);
       await new Promise<void>((resolve, reject) => {
         reader.onload = () => {
           imageAsDataUrl = reader.result as string;
           resolve();
         };
         reader.onerror = (error) => {
+          toast({
+            title: "Error Reading File",
+            description: "There was a problem reading your image file.",
+            variant: "destructive",
+          });
           reject(error);
         };
       });
@@ -116,7 +130,7 @@ export function VideoGenerator() {
                       <FormControl>
                         <div className="relative">
                           <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                          <Input type="file" accept="image/*" className="pl-10" {...imageRef} />
+                          <Input type="file" accept="image/*" className="pl-10" {...form.register("image")} />
                         </div>
                       </FormControl>
                       <FormMessage />
