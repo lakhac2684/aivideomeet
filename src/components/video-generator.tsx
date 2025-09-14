@@ -117,7 +117,7 @@ export function VideoGenerator() {
   }
 
   return (
-    <div className="bg-background text-foreground min-h-screen">
+    <div className="bg-gradient-to-br from-black via-blue-950 to-purple-950 text-foreground min-h-screen">
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <div className="flex flex-col items-center justify-center">
           <div className="w-full max-w-2xl space-y-8">
@@ -133,7 +133,7 @@ export function VideoGenerator() {
               </p>
             </header>
 
-            <Card className="w-full shadow-2xl border-border bg-card">
+            <Card className="w-full shadow-2xl border-border bg-card/80 backdrop-blur-sm shadow-primary/20">
               <CardHeader>
                 <CardTitle className="font-headline text-2xl flex items-center gap-2">
                   <Wand2 className="h-6 w-6 text-primary" />
@@ -272,7 +272,7 @@ export function VideoGenerator() {
             )}
 
             {videoUrl && (
-              <Card className="mt-8 shadow-2xl border-border bg-card">
+              <Card className="mt-8 shadow-2xl border-border bg-card/80 backdrop-blur-sm">
                 <CardHeader>
                   <CardTitle className="font-headline text-2xl">
                     Your Video is Ready!
@@ -306,7 +306,7 @@ export function VideoGenerator() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   {features.map((feature, index) => (
-                      <div key={index} className="text-center p-6 rounded-lg bg-card border border-border transition-transform transform hover:scale-105 hover:shadow-2xl">
+                      <div key={index} className="text-center p-6 rounded-lg bg-card/80 backdrop-blur-sm border border-border transition-transform transform hover:scale-105 hover:shadow-primary/20">
                           <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 mx-auto mb-4">
                               <feature.icon className="h-6 w-6 text-primary" />
                           </div>
