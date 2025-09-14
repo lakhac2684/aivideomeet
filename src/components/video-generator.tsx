@@ -5,18 +5,23 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Film, Image as ImageIcon, Loader2, Wand2 } from "lucide-react";
+import { Film, Image as ImageIcon, Loader2, Wand2, TextIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { generateVideoIdea } from "@/ai/flows/generate-video-idea";
 import { useToast } from "@/hooks/use-toast";
 
-const formSchema = z.object({
+const imageToVideoSchema = z.object({
   text: z.string().min(1, { message: "A video idea is required." }),
-  image: z.any().optional(),
+  image: z.any().refine(files => files?.length > 0, 'An image is required.'),
+});
+
+const textToVideoSchema = z.object({
+  text: z.string().min(1, { message: "A video idea is required." }),
 });
 
 export function VideoGenerator() {
@@ -24,17 +29,24 @@ export function VideoGenerator() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const imageForm = useForm<z.infer<typeof imageToVideoSchema>>({
+    resolver: zodResolver(imageToVideoSchema),
     defaultValues: {
       text: "",
       image: undefined,
     },
   });
 
-  const imageRef = form.register("image");
+  const textForm = useForm<z.infer<typeof textToVideoSchema>>({
+    resolver: zodResolver(textToVideoSchema),
+    defaultValues: {
+      text: "",
+    },
+  });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  const imageRef = imageForm.register("image");
+
+  async function onSubmit(values: { text: string; image?: FileList }) {
     setIsLoading(true);
     setVideoUrl(null);
 
@@ -42,15 +54,6 @@ export function VideoGenerator() {
     const imageFile = values.image?.[0];
 
     if (imageFile) {
-      if (!(imageFile instanceof File)) {
-        toast({
-          title: "Invalid File",
-          description: "Please select a valid image file.",
-          variant: "destructive",
-        });
-        setIsLoading(false);
-        return;
-      }
       const reader = new FileReader();
       reader.readAsDataURL(imageFile);
       await new Promise<void>((resolve, reject) => {
@@ -75,7 +78,7 @@ export function VideoGenerator() {
         link: imageAsDataUrl,
       });
 
-      if (result && result.videoUrl) {
+      if (result?.videoUrl) {
         setVideoUrl(result.videoUrl);
       } else {
         throw new Error("The API did not return a valid video URL.");
@@ -108,78 +111,130 @@ export function VideoGenerator() {
           </p>
         </header>
 
-        <Card className="w-full shadow-lg border-border">
+        <Card className="w-full shadow-2xl border-border bg-card">
           <CardHeader>
             <CardTitle className="font-headline text-2xl flex items-center gap-2">
               <Wand2 className="h-6 w-6 text-primary" />
               Create Your Video
             </CardTitle>
             <CardDescription>
-              Describe your idea and optionally provide an image to guide the style.
+              Choose your generation method and bring your ideas to life.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <FormField
-                  control={form.control}
-                  name="text"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold">Video Idea</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Film className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                          <Input
-                            placeholder="e.g., A futuristic city with flying cars"
-                            className="pl-10"
-                            {...field}
-                          />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="image"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold">
-                        Reference Image (Optional)
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                          <Input
-                            type="file"
-                            accept="image/*"
-                            className="pl-10 file:text-sm file:font-medium file:text-primary file:cursor-pointer"
-                            {...imageRef}
-                          />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button
-                  type="submit"
-                  className="w-full font-bold text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    "Generate Video"
-                  )}
-                </Button>
-              </form>
-            </Form>
+            <Tabs defaultValue="image-to-video" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 bg-muted/80">
+                <TabsTrigger value="image-to-video">
+                  <ImageIcon className="mr-2 h-4 w-4" /> Image to Video
+                </TabsTrigger>
+                <TabsTrigger value="text-to-video">
+                  <TextIcon className="mr-2 h-4 w-4" /> Text to Video
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="image-to-video" className="mt-6">
+                <Form {...imageForm}>
+                  <form onSubmit={imageForm.handleSubmit(onSubmit)} className="space-y-6">
+                    <FormField
+                      control={imageForm.control}
+                      name="text"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="font-semibold">Video Idea</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Film className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                              <Input
+                                placeholder="e.g., A dog wearing sunglasses on a skateboard"
+                                className="pl-10"
+                                {...field}
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={imageForm.control}
+                      name="image"
+                      render={() => (
+                        <FormItem>
+                          <FormLabel className="font-semibold">
+                            Reference Image
+                          </FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                              <Input
+                                type="file"
+                                accept="image/*"
+                                className="pl-10 file:text-sm file:font-medium file:text-primary file:cursor-pointer"
+                                {...imageRef}
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button
+                      type="submit"
+                      className="w-full font-bold text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          Generating...
+                        </>
+                      ) : (
+                        "Generate with Image"
+                      )}
+                    </Button>
+                  </form>
+                </Form>
+              </TabsContent>
+              <TabsContent value="text-to-video" className="mt-6">
+                <Form {...textForm}>
+                  <form onSubmit={textForm.handleSubmit(onSubmit)} className="space-y-6">
+                    <FormField
+                      control={textForm.control}
+                      name="text"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="font-semibold">Video Idea</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Film className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                              <Input
+                                placeholder="e.g., A futuristic city with flying cars"
+                                className="pl-10"
+                                {...field}
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button
+                      type="submit"
+                      className="w-full font-bold text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          Generating...
+                        </>
+                      ) : (
+                        "Generate with Text"
+                      )}
+                    </Button>
+                  </form>
+                </Form>
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
 
@@ -195,7 +250,7 @@ export function VideoGenerator() {
         )}
 
         {videoUrl && (
-          <Card className="mt-8 shadow-lg border-border">
+          <Card className="mt-8 shadow-2xl border-border bg-card">
             <CardHeader>
               <CardTitle className="font-headline text-2xl">
                 Your Video is Ready!
