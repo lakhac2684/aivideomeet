@@ -126,7 +126,7 @@ export function VideoGenerator() {
                 VividVerse
               </h1>
               <p className="text-muted-foreground mt-2 text-lg">
-                image to video ai
+                Create stunning AI videos from your imagination
               </p>
               <p className="text-muted-foreground mt-1 text-sm">
                 Made by - @Meetsehgal
@@ -142,6 +142,7 @@ export function VideoGenerator() {
                 <CardDescription>
                   Choose your generation method and bring your ideas to life.
                 </CardDescription>
+                <p className="text-xs text-muted-foreground pt-1">Use a great prompt for a great result.</p>
               </CardHeader>
               <CardContent>
                 <Tabs defaultValue="image-to-video" className="w-full">
