@@ -1,57 +1,82 @@
+'use client';
 
-"use client";
+import {useState} from 'react';
+import Link from 'next/link';
+import {useForm} from 'react-hook-form';
+import {z} from 'zod';
+import {zodResolver} from '@hookform/resolvers/zod';
+import {
+  Film,
+  Image as ImageIcon,
+  Loader2,
+  Wand2,
+  TextIcon,
+  Cpu,
+  Clapperboard,
+  Share2,
+  Sparkles,
+} from 'lucide-react';
 
-import { useState } from "react";
-import Link from "next/link";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Film, Image as ImageIcon, Loader2, Wand2, TextIcon, Cpu, Clapperboard, Share2, Sparkles } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { generateVideoIdea } from "@/ai/flows/generate-video-idea";
-import { useToast } from "@/hooks/use-toast";
+import {Button} from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import {Input} from '@/components/ui/input';
+import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/components/ui/tabs';
+import {generateVideoIdea} from '@/ai/flows/generate-video-idea';
+import {useToast} from '@/hooks/use-toast';
 
 const imageToVideoSchema = z.object({
-  text: z.string().min(1, { message: "A video idea is required." }),
+  text: z.string().min(1, {message: 'A video idea is required.'}),
   image: z.any().refine(files => files?.length > 0, 'An image is required.'),
 });
 
 const textToVideoSchema = z.object({
-  text: z.string().min(1, { message: "A video idea is required." }),
+  text: z.string().min(1, {message: 'A video idea is required.'}),
 });
 
 const features = [
-    {
-        icon: Cpu,
-        title: "AI-Powered Generation",
-        description: "Leverages state-of-the-art AI to transform your text and images into dynamic video content.",
-    },
-    {
-        icon: Clapperboard,
-        title: "Multiple Generation Modes",
-        description: "Choose between text-to-video and image-to-video to bring your creative concepts to life.",
-    },
-    {
-        icon: Share2,
-        title: "Easy to Use & Share",
-        description: "An intuitive interface makes video creation a breeze. Download and share your videos anywhere.",
-    },
+  {
+    icon: Cpu,
+    title: 'AI-Powered Generation',
+    description:
+      'Leverages state-of-the-art AI to transform your text and images into dynamic video content.',
+  },
+  {
+    icon: Clapperboard,
+    title: 'Multiple Generation Modes',
+    description:
+      'Choose between text-to-video and image-to-video to bring your creative concepts to life.',
+  },
+  {
+    icon: Share2,
+    title: 'Easy to Use & Share',
+    description:
+      'An intuitive interface makes video creation a breeze. Download and share your videos anywhere.',
+  },
 ];
 
 export function VideoGenerator() {
   const [isLoading, setIsLoading] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const { toast } = useToast();
+  const {toast} = useToast();
 
   const imageForm = useForm<z.infer<typeof imageToVideoSchema>>({
     resolver: zodResolver(imageToVideoSchema),
     defaultValues: {
-      text: "",
+      text: '',
       image: undefined,
     },
   });
@@ -59,13 +84,13 @@ export function VideoGenerator() {
   const textForm = useForm<z.infer<typeof textToVideoSchema>>({
     resolver: zodResolver(textToVideoSchema),
     defaultValues: {
-      text: "",
+      text: '',
     },
   });
 
-  const imageRef = imageForm.register("image");
+  const imageRef = imageForm.register('image');
 
-  async function onSubmit(values: { text: string; image?: FileList }) {
+  async function onSubmit(values: {text: string; image?: FileList}) {
     setIsLoading(true);
     setVideoUrl(null);
 
@@ -80,11 +105,11 @@ export function VideoGenerator() {
           imageAsDataUrl = reader.result as string;
           resolve();
         };
-        reader.onerror = (error) => {
+        reader.onerror = error => {
           toast({
-            title: "Error Reading File",
-            description: "There was a problem reading your image file.",
-            variant: "destructive",
+            title: 'Error Reading File',
+            description: 'There was a problem reading your image file.',
+            variant: 'destructive',
           });
           setIsLoading(false);
           reject(error);
@@ -102,15 +127,17 @@ export function VideoGenerator() {
       if (result?.videoUrl) {
         setVideoUrl(result.videoUrl);
       } else {
-        throw new Error("The API did not return a valid video URL.");
+        throw new Error('The API did not return a valid video URL.');
       }
     } catch (error) {
-      console.error("Video generation failed:", error);
+      console.error('Video generation failed:', error);
       toast({
-        title: "Error",
+        title: 'Error',
         description:
-          error instanceof Error ? error.message : "Failed to generate video. Please try again.",
-        variant: "destructive",
+          error instanceof Error
+            ? error.message
+            : 'Failed to generate video. Please try again.',
+        variant: 'destructive',
       });
     } finally {
       setIsLoading(false);
@@ -143,7 +170,9 @@ export function VideoGenerator() {
                 <CardDescription>
                   Choose your generation method and bring your ideas to life.
                 </CardDescription>
-                <p className="text-xs text-muted-foreground pt-1">Use a great prompt for a great result.</p>
+                <p className="text-xs text-muted-foreground pt-1">
+                  Use a great prompt for a great result.
+                </p>
               </CardHeader>
               <CardContent>
                 <Tabs defaultValue="image-to-video" className="w-full">
@@ -157,13 +186,18 @@ export function VideoGenerator() {
                   </TabsList>
                   <TabsContent value="image-to-video" className="mt-6">
                     <Form {...imageForm}>
-                      <form onSubmit={imageForm.handleSubmit(onSubmit)} className="space-y-6">
+                      <form
+                        onSubmit={imageForm.handleSubmit(onSubmit)}
+                        className="space-y-6"
+                      >
                         <FormField
                           control={imageForm.control}
                           name="text"
-                          render={({ field }) => (
+                          render={({field}) => (
                             <FormItem>
-                              <FormLabel className="font-semibold">Video Idea</FormLabel>
+                              <FormLabel className="font-semibold">
+                                Video prompt
+                              </FormLabel>
                               <FormControl>
                                 <div className="relative">
                                   <Film className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -213,14 +247,21 @@ export function VideoGenerator() {
                                 Generating...
                               </>
                             ) : (
-                              "Generate with Image"
+                              'Generate Video'
                             )}
                           </Button>
-                           <Button variant="outline" className="w-full" asChild>
-                              <Link href="https://gemini.google.com/" target="_blank">
-                                <Sparkles className="mr-2 h-4 w-4" />
-                                Write prompt with Gemini
-                              </Link>
+                          <Button
+                            variant="outline"
+                            className="w-full"
+                            asChild
+                          >
+                            <Link
+                              href="https://gemini.google.com/"
+                              target="_blank"
+                            >
+                              <Sparkles className="mr-2 h-4 w-4" />
+                              Write prompt with Gemini
+                            </Link>
                           </Button>
                         </div>
                       </form>
@@ -228,13 +269,18 @@ export function VideoGenerator() {
                   </TabsContent>
                   <TabsContent value="text-to-video" className="mt-6">
                     <Form {...textForm}>
-                      <form onSubmit={textForm.handleSubmit(onSubmit)} className="space-y-6">
+                      <form
+                        onSubmit={textForm.handleSubmit(onSubmit)}
+                        className="space-y-6"
+                      >
                         <FormField
                           control={textForm.control}
                           name="text"
-                          render={({ field }) => (
+                          render={({field}) => (
                             <FormItem>
-                              <FormLabel className="font-semibold">Video Idea</FormLabel>
+                              <FormLabel className="font-semibold">
+                                Video prompt
+                              </FormLabel>
                               <FormControl>
                                 <div className="relative">
                                   <Film className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -249,7 +295,7 @@ export function VideoGenerator() {
                             </FormItem>
                           )}
                         />
-                         <div className="space-y-4">
+                        <div className="space-y-4">
                           <Button
                             type="submit"
                             className="w-full font-bold text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
@@ -261,14 +307,21 @@ export function VideoGenerator() {
                                 Generating...
                               </>
                             ) : (
-                              "Generate with Text"
+                              'Generate with Text'
                             )}
                           </Button>
-                           <Button variant="outline" className="w-full" asChild>
-                              <Link href="https://gemini.google.com/" target="_blank">
-                                <Sparkles className="mr-2 h-4 w-4" />
-                                Write prompt with Gemini
-                              </Link>
+                          <Button
+                            variant="outline"
+                            className="w-full"
+                            asChild
+                          >
+                            <Link
+                              href="https://gemini.google.com/"
+                              target="_blank"
+                            >
+                              <Sparkles className="mr-2 h-4 w-4" />
+                              Write prompt with Gemini
+                            </Link>
                           </Button>
                         </div>
                       </form>
@@ -317,23 +370,34 @@ export function VideoGenerator() {
         </div>
       </main>
       <footer className="py-12 sm:py-16">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-12">
-                  <h2 className="font-headline text-3xl md:text-4xl font-bold">How It Works</h2>
-                  <p className="text-muted-foreground mt-2 text-lg">Simple, Powerful, and Fast.</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  {features.map((feature, index) => (
-                      <div key={index} className="text-center p-6 rounded-lg bg-card/80 backdrop-blur-sm border border-border transition-transform transform hover:scale-105 hover:shadow-primary/20">
-                          <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 mx-auto mb-4">
-                              <feature.icon className="h-6 w-6 text-primary" />
-                          </div>
-                          <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-                          <p className="text-muted-foreground">{feature.description}</p>
-                      </div>
-                  ))}
-              </div>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="font-headline text-3xl md:text-4xl font-bold">
+              How It Works
+            </h2>
+            <p className="text-muted-foreground mt-2 text-lg">
+              Simple, Powerful, and Fast.
+            </p>
           </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {features.map((feature, index) => (
+              <div
+                key={index}
+                className="text-center p-6 rounded-lg bg-card/80 backdrop-blur-sm border border-border transition-transform transform hover:scale-105 hover:shadow-primary/20"
+              >
+                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 mx-auto mb-4">
+                  <feature.icon className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold mb-2">
+                  {feature.title}
+                </h3>
+                <p className="text-muted-foreground">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
       </footer>
     </div>
   );
