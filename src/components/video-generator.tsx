@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Film, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Film, Image as ImageIcon, Loader2, Wand2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -30,6 +31,8 @@ export function VideoGenerator() {
       image: undefined,
     },
   });
+
+  const imageRef = form.register("image");
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -81,7 +84,8 @@ export function VideoGenerator() {
       console.error("Video generation failed:", error);
       toast({
         title: "Error",
-        description: "Failed to generate video. Please try again.",
+        description:
+          error instanceof Error ? error.message : "Failed to generate video. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -90,17 +94,26 @@ export function VideoGenerator() {
   }
 
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 md:p-8">
+    <main className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4 sm:p-6 md:p-8">
       <div className="w-full max-w-2xl space-y-8">
         <header className="text-center">
-          <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">VividVerse</h1>
-          <p className="text-muted-foreground mt-2 text-lg">AI Image-to-Video Generator</p>
+          <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight text-gray-900">
+            VividVerse
+          </h1>
+          <p className="text-muted-foreground mt-2 text-lg">
+            Turn your ideas into stunning videos with AI.
+          </p>
         </header>
 
-        <Card className="w-full shadow-lg">
+        <Card className="w-full shadow-lg border-gray-200">
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">Create Your Video</CardTitle>
-            <CardDescription>Describe your idea and optionally provide an image to guide the style.</CardDescription>
+            <CardTitle className="font-headline text-2xl flex items-center gap-2">
+              <Wand2 className="h-6 w-6 text-primary" />
+              Create Your Video
+            </CardTitle>
+            <CardDescription>
+              Describe your idea and optionally provide an image to guide the style.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -110,11 +123,15 @@ export function VideoGenerator() {
                   name="text"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Video Idea</FormLabel>
+                      <FormLabel className="font-semibold">Video Idea</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Film className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                          <Input placeholder="e.g., A futuristic city with flying cars" className="pl-10" {...field} />
+                          <Input
+                            placeholder="e.g., A futuristic city with flying cars"
+                            className="pl-10"
+                            {...field}
+                          />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -126,18 +143,29 @@ export function VideoGenerator() {
                   name="image"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Image (Optional)</FormLabel>
+                      <FormLabel className="font-semibold">
+                        Reference Image (Optional)
+                      </FormLabel>
                       <FormControl>
                         <div className="relative">
                           <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                          <Input type="file" accept="image/*" className="pl-10" {...form.register("image")} />
+                          <Input
+                            type="file"
+                            accept="image/*"
+                            className="pl-10 file:text-sm file:font-medium file:text-primary file:cursor-pointer"
+                            {...imageRef}
+                          />
                         </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full font-bold text-lg py-6" disabled={isLoading}>
+                <Button
+                  type="submit"
+                  className="w-full font-bold text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
+                  disabled={isLoading}
+                >
                   {isLoading ? (
                     <>
                       <Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -157,14 +185,18 @@ export function VideoGenerator() {
             <div className="flex justify-center items-center">
               <Loader2 className="h-12 w-12 animate-spin text-primary" />
             </div>
-            <p className="text-muted-foreground mt-4 font-medium text-lg">Generating your video... this may take a moment.</p>
+            <p className="text-muted-foreground mt-4 font-medium text-lg">
+              Generating your masterpiece... this can take a minute.
+            </p>
           </div>
         )}
 
         {videoUrl && (
-          <Card className="mt-8 shadow-lg">
+          <Card className="mt-8 shadow-lg border-gray-200">
             <CardHeader>
-              <CardTitle className="font-headline text-2xl">Your Generated Video</CardTitle>
+              <CardTitle className="font-headline text-2xl">
+                Your Video is Ready!
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="aspect-video w-full overflow-hidden rounded-lg border bg-muted">
@@ -172,6 +204,8 @@ export function VideoGenerator() {
                   key={videoUrl}
                   controls
                   playsInline
+                  autoPlay
+                  loop
                   className="w-full h-full object-contain"
                   src={videoUrl}
                 >
